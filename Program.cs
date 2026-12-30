@@ -1,64 +1,86 @@
-﻿// Bandera que controla el bucle del menu principal
+﻿//PROYECTO: EL CRONOMETRO ROTO
+//Programa para gestionar expediciones,pagos, historiales e informes
+
+//Controla si el programa sigue funcionado o termina
 bool salir = false;
 
+//Nombres de las expediciones y sus precios
 string [] nombresExpediciones = {"El Santuario Olvidado", "El Templo del Tiempo", "La camara de los Sabios"};
 double[] preciosExpediciones = {50, 55, 60};
 
+//Nombres de los extras y sus precios
 string[] nombresExtras = {"Ayuda del explorador", "Tiempo adicional", "Reliquia del templo"};
 double[] preciosExtras = {5, 8, 7};
 
+//Nombres de las modalidades y sus recargos
 string [] nombresModalidades = {"Estandar", "Especial"};
 double[]  recargos = {0, 10};
 
 
-
+//Guarda cuantas expediciones se han realizado de cada tipo
 int [,] informe = new int [3, 2];
+
+//Guarda los nombres de las personas que realizan operaciones
 List <string> historialNombres = new List<string>();
+
+//Guarda el precio total de cada operacion
 List <double> historialTotales = new List<double>();
+
+//Guarda los justificantes de las operaciones
 Dictionary <int, string> justificantes = new Dictionary<int, string>();
 
+//Lista los dias de la semana
 string[] dias = {"Lunes", "Martes","Miercoles","Jueves","Viernes","Sabado","Domingo"};
+
+//Indica que salas estan ocupadas y cuales estan libres
 bool[,] ocupadas = new bool[7, 3];
 
 
-// Bucle del menú principal: se repite hasta que el usuario elige 0 (salir pasa a true)
+// Muestra el menu hasta que el usuario decide salir
 while (salir == false)
 {
 MostrarMenu();
 
 
-int opcion = LeerOpcion("¿Que opcion escogera?", 0, 5);
+int opcion = LeerOpcion("¿Que opcion escogera?", 0, 6);
 
-// Segun la opcion elegida, se ejecuta la funcionalidad correspondiente
+// Ejecuta la opcion que ha elegido el usuario
 switch (opcion)
 {
+    //Crear una nueva expedicion
     case 1:
-
     NuevaExpedicion(nombresExpediciones, preciosExpediciones, nombresExtras, preciosExtras,
     nombresModalidades, recargos, informe, historialNombres, historialTotales, justificantes);
-   
-
     break;
 
+    //Mostrar el resumen de las operaciones
     case 2:
         Console.WriteLine("==== RESUMEN DE LA ACTIVIDAD ====");
         MostrarResumen(historialNombres, historialTotales);
     break;
 
+    //Consultar el historial de operaciones
      case 3:
-        //Bucle que muestra cuantas salas hay disponibles de cada dia de la semana
+        //Muestra el historial y los justificantes
         MostrarHistorial(historialNombres, historialTotales, justificantes);
     break;
 
-    case 5:
-    GestionarReservas(dias, ocupadas, nombresExpediciones);
-
-    break;
-
+    //Mostrar el informe de expediciones
     case 4:
         MostrarInforme(informe, nombresExpediciones, nombresModalidades);
     break;
 
+    //Gestionar las reservas
+    case 5:
+    GestionarReservas(dias, ocupadas, nombresExpediciones);
+    break;
+
+    //Mostrar todas las reservas
+    case 6:
+    MostrarTodasLasReservas(dias,ocupadas, nombresExpediciones);
+    break;
+
+    //Salir del programa
     case 0:
     // Poner salir a true para que el while termine, y mostrar el resumen final
     salir = true;
@@ -78,7 +100,9 @@ switch (opcion)
     }
 }
 
-//-METODOS DE LECTURA---
+//---METODOS DE LECTURA---
+
+//Pide un texto y comprueba que no esté vacío
 static string LeerTextoObligatorio (string mensaje)
 {
     string texto = "";
@@ -96,6 +120,7 @@ static string LeerTextoObligatorio (string mensaje)
 
 }
 
+// Pide una opción y comprueba que sea válida
 static int LeerOpcion (string mensaje, int minimo, int maximo)
 {
     int opcion = minimo - 1 ;
@@ -116,6 +141,7 @@ static int LeerOpcion (string mensaje, int minimo, int maximo)
     return opcion;
 }
 
+// Muestra las opciones del menú principal
 static void MostrarMenu()
 {
 Console.WriteLine("=========================");
@@ -128,10 +154,12 @@ Console.WriteLine("2.Resumen de actividad");
 Console.WriteLine($"3.Historial");
 Console.WriteLine("4.Informe de actividad");
 Console.WriteLine("5.Reservas");
+Console.WriteLine("6.Consultar todas las reservas");
 Console.WriteLine("0.Salir");
 
 }
 
+// Pide una cantidad de dinero y comprueba que sea correcta
 static double LeerDinero(double totalApagar)
 {
     double dinero = 0;
@@ -158,12 +186,13 @@ static double LeerDinero(double totalApagar)
     return dinero;
 }
 
+// Muestra las expediciones disponibles
 static int ElegirExpedicion (string [] nombreExpediciones, double[] preciosExpediciones)
 {
     Console.WriteLine("--- EXPEDICION ---");
     for (int i = 0; i < nombreExpediciones.Length; i++)
     {
-        Console.WriteLine($"{i + 1}- {nombreExpediciones[i]}: {preciosExpediciones[i]}€");
+        Console.WriteLine($"{i + 1}- {nombreExpediciones[i]}: {preciosExpediciones[i]:F2}€");
         
     }
     int opcionElegida = LeerOpcion("Seleccione su expedicion:", 1, nombreExpediciones.Length);
@@ -171,6 +200,7 @@ static int ElegirExpedicion (string [] nombreExpediciones, double[] preciosExped
 
 }
 
+// Permite elegir o quitar extras
 static List<int>GestionarExtras(string[] nombresExtras , double[] preciosExtras)
 {
     List<int> seleccion = new List<int>();
@@ -183,10 +213,10 @@ static List<int>GestionarExtras(string[] nombresExtras , double[] preciosExtras)
 
         for (int i = 0; i < nombresExtras.Length; i++)
         {
-            Console.WriteLine($"{i + 1} {nombresExtras[i]} {preciosExtras[i]} ");
+            Console.WriteLine($"{i + 1}- {nombresExtras[i]} {preciosExtras[i]:F2} ");
         }
         Console.WriteLine("Pulse 0 para terminar");
-        opcion= LeerOpcion("Selecione un extra:", 0, nombresExtras.Length);
+        opcion= LeerOpcion("Seleccione un extra:", 0, nombresExtras.Length);
 
     if (opcion >= 1 && opcion <= nombresExtras.Length)
         {
@@ -210,11 +240,12 @@ static List<int>GestionarExtras(string[] nombresExtras , double[] preciosExtras)
             totalExtras += preciosExtras[seleccion[i]];
         }
         Console.WriteLine($"Extras seleccionados: {seleccion.Count}");
-        Console.WriteLine($"Total provisional: {totalExtras}€");
+        Console.WriteLine($"Total provisional: {totalExtras:F2}€");
     }
     return seleccion;
 }
 
+// Crea el justificante de la operación
 static string GenerarJustificante(int numOperacion, string nombreResponsable, string expedicion, List<int> extrasIndices,string[] nombresExtras,string modalidad, double totalFinal, double cambio)
 {
     string justificante = "";
@@ -248,6 +279,7 @@ static string GenerarJustificante(int numOperacion, string nombreResponsable, st
 return justificante;
 }
 
+// Calcula el precio final de la expedición
 static double calcularTotal(double precioBase, double totalExtras, double precioModalidad)
 {
     double subtotal = 0;
@@ -263,13 +295,14 @@ static double calcularTotal(double precioBase, double totalExtras, double precio
     return totalfinal;
 }
 
+// Permite elegir la modalidad
 static int ElegirModalidad (string [] nombres, double [] recargos)
 {
     Console.WriteLine("--- MODALIDAD ---");
 
     for (int i = 0; i < nombres.Length; i++)
     {
-        Console.WriteLine($"{i + 1}- {nombres[i]} {recargos[i]}");
+        Console.WriteLine($"{i + 1}- {nombres[i]} {recargos[i]:F2}");
     }
 
     int opcionElegida = LeerOpcion("Seleccione su modalidad:", 1, nombres.Length);
@@ -277,6 +310,7 @@ static int ElegirModalidad (string [] nombres, double [] recargos)
     return opcionElegida - 1 ;
 }
 
+// Cuenta las salas que están libres
 static int ContarLibres (bool[,] ocupadas, int dia)
 {
     int libres = 0;
@@ -292,6 +326,7 @@ static int ContarLibres (bool[,] ocupadas, int dia)
 
 }
 
+// Comprueba si una sala está libre y la reserva
 static bool Reservar(bool[,] ocupadas, int dia, int sala)
 {
     if (ocupadas [dia, sala] )
@@ -307,6 +342,7 @@ static bool Reservar(bool[,] ocupadas, int dia, int sala)
     }
 }
 
+// Muestra los datos de las expediciones realizadas
 static void MostrarInforme(int[,] informe, string[] expediciones, string[] modalidades)
 {
     int totalSesion = 0;
@@ -339,6 +375,7 @@ static void MostrarInforme(int[,] informe, string[] expediciones, string[] modal
     Console.WriteLine($"Total de la sesion: {totalSesion}");
 }
 
+// Muestra las operaciones anteriores
 static void MostrarHistorial(List<string> nombres, List<double> totales, Dictionary<int,string> justificantes)
 {
     if(nombres.Count == 0)
@@ -351,14 +388,14 @@ static void MostrarHistorial(List<string> nombres, List<double> totales, Diction
 
     for(int i = 0; i < nombres.Count; i++)
     {
-        Console.WriteLine($"N {i + 1} - {nombres[i]} - {totales[i]}");
+        Console.WriteLine($"N {i + 1} - {nombres[i]} - {totales[i]:F2}");
     }
 
     int numero = -1;
 
     while (numero != 0)
     {
-        numero = LeerOpcion("Numero de justificante ( 0 para volver):", 0, nombres.Count);
+        numero = LeerOpcion("Numero de justificante ( 0 para volver):", 0, 1000);
 
     if (numero != 0)
     {
@@ -376,8 +413,9 @@ static void MostrarHistorial(List<string> nombres, List<double> totales, Diction
         Console.WriteLine("Volviendo al menu principal...");          
     }   
     }
-    }
+}
 
+// Permite elegir una sala.
 static int ElegirSala(string[] salas)
 {
     for (int i = 0; i < salas.Length; i++)
@@ -389,6 +427,7 @@ static int ElegirSala(string[] salas)
  return opcion - 1;
 } 
 
+// Muestra los datos generales de las operaciones
 static void MostrarResumen(List<string> nombres, List <double> totales)
 {
     if(totales.Count == 0)
@@ -409,9 +448,9 @@ static void MostrarResumen(List<string> nombres, List <double> totales)
         }
     }
     Console.WriteLine($"Expediciones realizadas: {totales.Count}");
-    Console.WriteLine($"Ingresos totales: {suma }€");
-    Console.WriteLine($"Precio medio: {suma / totales.Count}€");
-    Console.WriteLine($"Expedicion mas cara: {totales[max]}€ ({nombres[max]})");
+    Console.WriteLine($"Ingresos totales: {suma:F2}€");
+    Console.WriteLine($"Precio medio: {suma / totales.Count:F2}€");
+    Console.WriteLine($"Expedicion mas cara: {totales[max]:F2}€ ({nombres[max]})");
 }
 
 static void NuevaExpedicion(string[] nombresExpediciones, double[] preciosExpediciones, string[] nombresExtras, double[] preciosExtras,
@@ -458,20 +497,106 @@ static void NuevaExpedicion(string[] nombresExpediciones, double[] preciosExpedi
     Console.WriteLine(justificante);
 }
 
-static void GestionarReservas (string[] dias, bool[,] ocupadas, string[] nombresExpediciones)
+// Gestiona la creación de una nueva expedición
+static void GestionarReservas(string[] dias, bool[,] ocupadas, string[] nombresExpediciones)
 {
     Console.WriteLine("==== RESERVAS DE LA SEMANA ====");
+
     for (int i = 0; i < dias.Length; i++)
     {
-        Console.WriteLine($"{i + 1}- {dias[i]}: {ContarLibres(ocupadas, i)} salas disponibles");
+        Console.WriteLine($"{i + 1}. {dias[i]}: {ContarLibres(ocupadas, i)} salas disponibles");
     }
 
     int dia = LeerOpcion("Seleccione un dia:", 1, dias.Length) - 1;
+
+    MostrarDisponibilidad(ocupadas, nombresExpediciones, dia);
+
+    Console.WriteLine("1. Realizar reserva");
+    Console.WriteLine("2. Cancelar reserva");
+    Console.WriteLine("0. Volver");
+
+    int opcion = LeerOpcion("Seleccione una opcion:" , 0, 2);
+
+    if(opcion == 0)
+    {
+        return;
+    }
+
     int sala = ElegirSala(nombresExpediciones);
 
-    if(Reservar(ocupadas, dia, sala))
+    if (opcion == 1)
     {
-        Console.WriteLine($"Dia: {dias[dia]} - Sala: {nombresExpediciones[sala]}");
-        Console.WriteLine($"Quedan {ContarLibres(ocupadas, dia)} salas disponibles ese dia");
+        if(ContarLibres(ocupadas, dia) == 0)
+        {
+            Console.WriteLine("No quedan salas disponibles ese dia");
+            return;
+        }
+
+        Reservar(ocupadas, dia, sala);
+    }
+    else if (opcion == 2)
+    {
+        CancelarReserva(ocupadas, dia, sala);
+    }
+
+    MostrarDisponibilidad(ocupadas, nombresExpediciones, dia);
+    Console.WriteLine($" Salas Disponible: {ContarLibres(ocupadas, dia)}");
+}
+
+// Muestra las salas libres y ocupadas
+static void MostrarDisponibilidad(bool[,] ocupadas, string [] nombresExpediciones, int dia)
+{
+    Console.WriteLine($"==== DISPONIBILIDAD DEL {dia + 1} ====");
+
+    for(int i = 0; i < nombresExpediciones.Length; i++)
+    {
+        if(ocupadas[dia, i])
+        {
+            Console.WriteLine($"{nombresExpediciones[i]} - OCUPADA");
+        }
+        else
+        {
+            Console.WriteLine($"{nombresExpediciones[i]} - LIBRE");
+        }
     }
 }
+
+// Cancela una reserva existente
+static void CancelarReserva(bool[,] ocupadas, int dia, int sala)
+{
+    if(ocupadas[dia, sala])
+    {
+        ocupadas[dia, sala] = false;
+        Console.WriteLine("Reserva cancelada correctamente");
+    }
+    else
+    {
+        Console.WriteLine("No existe ninguna reserva en la sala");
+    }
+}
+
+// Muestra las reservas de todos los días
+static void MostrarTodasLasReservas(string[] dias,bool[,] ocupadas, string[] nombresExpediciones)
+{
+    bool hayReservas = false;
+
+    for (int f = 0; f < ocupadas.GetLength(0); f++)
+    {
+        Console.WriteLine($" --- {dias[f]} ---");
+
+        for(int c= 0; c < ocupadas.GetLength(1); c++)
+        {
+            if (ocupadas[f, c])
+            {
+                Console.WriteLine($"Sala: {nombresExpediciones[c]} - OCUPADA");
+                hayReservas = true;
+            }
+        }
+    }
+
+    if (!hayReservas)
+    {
+        Console.WriteLine("No hay ninguna reserva registrada");
+    }
+}
+
