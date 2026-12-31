@@ -85,6 +85,8 @@ switch (opcion)
     // Poner salir a true para que el while termine, y mostrar el resumen final
     salir = true;
     MostrarResumen(historialNombres, historialTotales);
+    Console.WriteLine("\n=== CIERRE DE SESIÓN ===");
+    Console.WriteLine("Gracias por usar EL CRONÓMETRO ROTO. ¡Hasta la próxima!");
     break;
 
     default:
