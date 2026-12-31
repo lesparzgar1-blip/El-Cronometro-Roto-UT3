@@ -33,7 +33,7 @@ Dictionary <int, string> justificantes = new Dictionary<int, string>();
 string[] dias = {"Lunes", "Martes","Miercoles","Jueves","Viernes","Sabado","Domingo"};
 
 //Indica que salas estan ocupadas y cuales estan libres
-bool[,] ocupadas = new bool[7, 3];
+string?[,] ocupadas = new string?[7, 3];
 
 
 // Muestra el menu hasta que el usuario decide salir
@@ -311,13 +311,13 @@ static int ElegirModalidad (string [] nombres, double [] recargos)
 }
 
 // Cuenta las salas que están libres
-static int ContarLibres (bool[,] ocupadas, int dia)
+static int ContarLibres (string?[,] ocupadas, int dia)
 {
     int libres = 0;
 
     for (int i = 0; i < ocupadas.GetLength(1); i++)
     {
-        if (!ocupadas [dia, i] )
+        if (ocupadas [dia, i] == null)
         {
             libres++;
         }
@@ -327,19 +327,17 @@ static int ContarLibres (bool[,] ocupadas, int dia)
 }
 
 // Comprueba si una sala está libre y la reserva
-static bool Reservar(bool[,] ocupadas, int dia, int sala)
+static bool Reservar(string?[,] ocupadas, int dia, int sala)
 {
-    if (ocupadas [dia, sala] )
+    if (ocupadas [dia, sala] != null )
     {
         Console.WriteLine("Esa sala ya esta reservada ese dia");
         return false;
     }
-    else
-    {
-        ocupadas [dia, sala] = true;
-        Console.WriteLine("Reserva realizada");
-        return true;
-    }
+
+    ocupadas[dia, sala] = LeerTextoObligatorio("Nombre para la reserva: ");
+    Console.WriteLine("Reserva realizada");
+    return true;
 }
 
 // Muestra los datos de las expediciones realizadas
@@ -498,7 +496,7 @@ static void NuevaExpedicion(string[] nombresExpediciones, double[] preciosExpedi
 }
 
 // Gestiona la creación de una nueva expedición
-static void GestionarReservas(string[] dias, bool[,] ocupadas, string[] nombresExpediciones)
+static void GestionarReservas(string[] dias, string?[,] ocupadas, string[] nombresExpediciones)
 {
     Console.WriteLine("==== RESERVAS DE LA SEMANA ====");
 
@@ -544,13 +542,13 @@ static void GestionarReservas(string[] dias, bool[,] ocupadas, string[] nombresE
 }
 
 // Muestra las salas libres y ocupadas
-static void MostrarDisponibilidad(bool[,] ocupadas, string [] nombresExpediciones, int dia)
+static void MostrarDisponibilidad(string?[,] ocupadas, string [] nombresExpediciones, int dia)
 {
     Console.WriteLine($"==== DISPONIBILIDAD DEL {dia + 1} ====");
 
     for(int i = 0; i < nombresExpediciones.Length; i++)
     {
-        if(ocupadas[dia, i])
+        if(ocupadas[dia, i] != null)
         {
             Console.WriteLine($"{nombresExpediciones[i]} - OCUPADA");
         }
@@ -562,11 +560,11 @@ static void MostrarDisponibilidad(bool[,] ocupadas, string [] nombresExpedicione
 }
 
 // Cancela una reserva existente
-static void CancelarReserva(bool[,] ocupadas, int dia, int sala)
+static void CancelarReserva(string?[,] ocupadas, int dia, int sala)
 {
-    if(ocupadas[dia, sala])
+    if(ocupadas[dia, sala] != null)
     {
-        ocupadas[dia, sala] = false;
+        ocupadas[dia, sala] = null;
         Console.WriteLine("Reserva cancelada correctamente");
     }
     else
@@ -576,7 +574,7 @@ static void CancelarReserva(bool[,] ocupadas, int dia, int sala)
 }
 
 // Muestra las reservas de todos los días
-static void MostrarTodasLasReservas(string[] dias,bool[,] ocupadas, string[] nombresExpediciones)
+static void MostrarTodasLasReservas(string[] dias,string?[,] ocupadas, string[] nombresExpediciones)
 {
     bool hayReservas = false;
 
@@ -586,9 +584,9 @@ static void MostrarTodasLasReservas(string[] dias,bool[,] ocupadas, string[] nom
 
         for(int c= 0; c < ocupadas.GetLength(1); c++)
         {
-            if (ocupadas[f, c])
+            if (ocupadas[f, c] != null)
             {
-                Console.WriteLine($"Sala: {nombresExpediciones[c]} - OCUPADA");
+                Console.WriteLine($"Sala: {nombresExpediciones[c]} - Reservada por {ocupadas[f, c]} - OCUPADA");
                 hayReservas = true;
             }
         }
